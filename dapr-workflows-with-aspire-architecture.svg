@@ -1,0 +1,309 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1120" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <linearGradient id="skyGradient" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="purpleGradient" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#a855f7"/><stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="orangeGradient" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f97316"/><stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+    <linearGradient id="blueGradient" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <linearGradient id="tealGradient" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#42b883"/><stop offset="100%" stop-color="#35495e"/>
+    </linearGradient>
+    <linearGradient id="greenGradient" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#22c55e"/><stop offset="100%" stop-color="#16a34a"/>
+    </linearGradient>
+
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#7c3aed"/></marker>
+    <marker id="arrowOrange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#ea580c"/></marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2563eb"/></marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#35495e"/></marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#16a34a"/></marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#dc2626"/></marker>
+
+    <style>
+      .flow { stroke-dasharray: 8 4; animation: dash 0.5s linear infinite; }
+      .flow-slow { stroke-dasharray: 8 4; animation: dash 0.9s linear infinite; }
+      @keyframes dash { to { stroke-dashoffset: -12; } }
+      .card-title { font-size: 14px; font-weight: 700; fill: #ffffff; }
+      .card-body { font-size: 12px; fill: #334155; }
+      .label { font-size: 11px; fill: #475569; font-weight: 600; }
+      .band-label { font-size: 13px; font-weight: 700; fill: #334155; }
+    </style>
+  </defs>
+
+  <rect width="1500" height="1120" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="750" y="40" text-anchor="middle" font-size="22" font-weight="700" fill="#0f172a">Dapr Workflow 订单处理系统架构</text>
+  <text x="750" y="64" text-anchor="middle" font-size="13" fill="#64748b">Order Processing with Dapr Workflow + .NET Aspire  ·  .NET 10 · Aspire 13.4.3 · Dapr.Workflow 1.18.1 · Valkey · Diagrid Dev Dashboard</text>
+
+  <!-- Aspire AppHost frame -->
+  <rect x="24" y="84" width="1452" height="724" rx="16" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" stroke-dasharray="9 6"/>
+  <text x="44" y="108" font-size="13" font-weight="700" fill="#475569">⟁ Aspire AppHost (OrderApi.AppHost) — 单次 dotnet run 起全部资源</text>
+
+  <!-- Row A: main request flow -->
+  <!-- Client -->
+  <g transform="translate(60,140)">
+    <rect width="200" height="90" rx="12" fill="#f1f5f9" stroke="#0ea5e9" stroke-width="2"/>
+    <rect width="200" height="34" rx="12" fill="url(#skyGradient)"/>
+    <rect y="22" width="200" height="12" fill="url(#skyGradient)"/>
+    <text x="100" y="23" text-anchor="middle" class="card-title">客户端 Client</text>
+    <text x="14" y="56" class="card-body">HTTP · Apifox / curl</text>
+    <text x="14" y="74" class="card-body">POST /orders · GET /orders/{id}</text>
+  </g>
+
+  <!-- OrderApi -->
+  <g transform="translate(360,128)">
+    <rect width="300" height="200" rx="12" fill="#faf5ff" stroke="#a855f7" stroke-width="2"/>
+    <rect width="300" height="34" rx="12" fill="url(#purpleGradient)"/>
+    <rect y="22" width="300" height="12" fill="url(#purpleGradient)"/>
+    <text x="150" y="23" text-anchor="middle" class="card-title">OrderApi (ASP.NET Core)</text>
+    <text x="14" y="56" class="card-body">HTTP 端点:</text>
+    <text x="14" y="73" class="card-body">• POST /orders  → 调度工作流</text>
+    <text x="14" y="90" class="card-body">• GET /orders/{id} → 状态/输出</text>
+    <text x="14" y="107" class="card-body">• /test/* 故障注入与查看</text>
+    <text x="14" y="130" class="card-body">DaprWorkflowClient (gRPC)</text>
+    <text x="14" y="147" class="card-body">Activities 宿主 (DI 单例)</text>
+    <text x="14" y="174" class="card-body" fill="#7c3aed" font-weight="700">Program.cs 注册工作流 + 6 个 Activity</text>
+  </g>
+
+  <!-- Dapr Sidecar -->
+  <g transform="translate(760,128)">
+    <rect width="300" height="200" rx="12" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+    <rect width="300" height="34" rx="12" fill="url(#orangeGradient)"/>
+    <rect y="22" width="300" height="12" fill="url(#orangeGradient)"/>
+    <text x="150" y="23" text-anchor="middle" class="card-title">Dapr Sidecar (daprd)</text>
+    <text x="14" y="56" class="card-body">Workflow Engine · Actor Runtime</text>
+    <text x="14" y="76" class="card-body">• 调度 OrderProcessingWorkflow…</text>
+    <text x="14" y="93" class="card-body">• 回调 Activity (HTTP)</text>
+    <text x="14" y="110" class="card-body">• 每步 CallActivityAsync = 检查点</text>
+    <text x="14" y="134" class="card-body">进程崩溃后从历史重放</text>
+    <text x="14" y="174" class="card-body" fill="#ea580c" font-weight="700">app-id: order-api · resources: ./Resources</text>
+  </g>
+
+  <!-- Valkey -->
+  <g transform="translate(1180,140)">
+    <rect width="260" height="120" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+    <rect width="260" height="34" rx="12" fill="url(#blueGradient)"/>
+    <rect y="22" width="260" height="12" fill="url(#blueGradient)"/>
+    <text x="130" y="23" text-anchor="middle" class="card-title">Valkey 状态存储</text>
+    <text x="14" y="56" class="card-body">redisHost: localhost:16379</text>
+    <text x="14" y="73" class="card-body">password: state-store-123</text>
+    <text x="14" y="93" class="card-body" font-weight="700" fill="#2563eb">actorStateStore: true</text>
+    <text x="14" y="110" class="card-body">(工作流状态 + actor 存储)</text>
+  </g>
+
+  <!-- Diagrid Dashboard -->
+  <g transform="translate(1180,300)">
+    <rect width="260" height="110" rx="12" fill="#f0fdf4" stroke="#42b883" stroke-width="2"/>
+    <rect width="260" height="34" rx="12" fill="url(#tealGradient)"/>
+    <rect y="22" width="260" height="12" fill="url(#tealGradient)"/>
+    <text x="130" y="23" text-anchor="middle" class="card-title">Diagrid Dev Dashboard</text>
+    <text x="14" y="56" class="card-body">host.docker.internal:16379</text>
+    <text x="14" y="73" class="card-body">scope: diagrid-dashboard</text>
+    <text x="14" y="93" class="card-body">可视化 workflow 执行历史</text>
+  </g>
+
+  <!-- Flow lines Row A -->
+  <!-- Client -> OrderApi -->
+  <path d="M260,185 L356,185" stroke="#ddd6fe" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M260,185 L356,185" class="flow" stroke="#7c3aed" stroke-width="3" fill="none" marker-end="url(#arrowPurple)" stroke-linecap="round"/>
+  <text x="308" y="176" text-anchor="middle" class="label">POST /orders</text>
+
+  <!-- OrderApi -> Sidecar (schedule) -->
+  <path d="M660,188 L756,188" stroke="#fed7aa" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M660,188 L756,188" class="flow" stroke="#ea580c" stroke-width="3" fill="none" marker-end="url(#arrowOrange)" stroke-linecap="round"/>
+  <text x="708" y="179" text-anchor="middle" class="label">gRPC 调度</text>
+
+  <!-- Sidecar -> OrderApi (activity callback) -->
+  <path d="M756,268 L664,268" stroke="#fed7aa" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M756,268 L664,268" class="flow-slow" stroke="#ea580c" stroke-width="3" fill="none" marker-end="url(#arrowOrange)" stroke-linecap="round"/>
+  <text x="710" y="259" text-anchor="middle" class="label">Activity 回调</text>
+
+  <!-- Sidecar -> Valkey (persist) -->
+  <path d="M1060,200 L1176,200" stroke="#bfdbfe" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M1060,200 L1176,200" class="flow" stroke="#2563eb" stroke-width="3" fill="none" marker-end="url(#arrowBlue)" stroke-linecap="round"/>
+  <text x="1118" y="191" text-anchor="middle" class="label">持久化</text>
+
+  <!-- Valkey -> Diagrid (read) -->
+  <path d="M1310,260 L1310,296" stroke="#bbf7d0" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M1310,260 L1310,296" class="flow-slow" stroke="#35495e" stroke-width="3" fill="none" marker-end="url(#arrowTeal)" stroke-linecap="round"/>
+  <text x="1340" y="284" class="label">读取</text>
+
+  <!-- Row B: Saga workflow -->
+  <rect x="40" y="400" width="1120" height="210" rx="12" fill="#fffbeb" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <text x="600" y="424" text-anchor="middle" class="band-label" fill="#ea580c">OrderProcessingWorkflowWithCompensation · Saga（任务链 + 失败补偿）</text>
+
+  <!-- Activity 1 CheckInventory -->
+  <g transform="translate(60,442)">
+    <rect width="200" height="86" rx="10" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+    <rect width="200" height="28" rx="10" fill="url(#orangeGradient)"/>
+    <rect y="16" width="200" height="12" fill="url(#orangeGradient)"/>
+    <text x="100" y="19" text-anchor="middle" class="card-title" font-size="13">① CheckInventory</text>
+    <text x="100" y="50" text-anchor="middle" class="card-body">检查库存</text>
+    <text x="100" y="68" text-anchor="middle" class="card-body">pro-plan 10 / pro-basic 5</text>
+    <text x="100" y="82" text-anchor="middle" class="card-body" fill="#dc2626">缺货 → Rejected</text>
+  </g>
+  <!-- Activity 2 ProcessPayment -->
+  <g transform="translate(295,442)">
+    <rect width="200" height="86" rx="10" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+    <rect width="200" height="28" rx="10" fill="url(#orangeGradient)"/>
+    <rect y="16" width="200" height="12" fill="url(#orangeGradient)"/>
+    <text x="100" y="19" text-anchor="middle" class="card-title" font-size="13">② ProcessPayment</text>
+    <text x="100" y="50" text-anchor="middle" class="card-body">扣款（可注入失败）</text>
+    <text x="100" y="68" text-anchor="middle" class="card-body">失败 → 终止（未扣款）</text>
+    <text x="100" y="82" text-anchor="middle" class="card-body" fill="#dc2626">无补偿</text>
+  </g>
+  <!-- Activity 3 UpdateInventory -->
+  <g transform="translate(530,442)">
+    <rect width="200" height="86" rx="10" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+    <rect width="200" height="28" rx="10" fill="url(#orangeGradient)"/>
+    <rect y="16" width="200" height="12" fill="url(#orangeGradient)"/>
+    <text x="100" y="19" text-anchor="middle" class="card-title" font-size="13">③ UpdateInventory</text>
+    <text x="100" y="50" text-anchor="middle" class="card-body">扣减库存（可注入失败）</text>
+    <text x="100" y="68" text-anchor="middle" class="card-body">失败 → 触发补偿</text>
+    <text x="100" y="82" text-anchor="middle" class="card-body" fill="#dc2626">↺ 补偿</text>
+  </g>
+  <!-- Activity 4 NotifyCustomer -->
+  <g transform="translate(765,442)">
+    <rect width="200" height="86" rx="10" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+    <rect width="200" height="28" rx="10" fill="url(#orangeGradient)"/>
+    <rect y="16" width="200" height="12" fill="url(#orangeGradient)"/>
+    <text x="100" y="19" text-anchor="middle" class="card-title" font-size="13">④ NotifyCustomer</text>
+    <text x="100" y="50" text-anchor="middle" class="card-body">通知客户（可注入失败）</text>
+    <text x="100" y="68" text-anchor="middle" class="card-body">失败 → 非致命</text>
+    <text x="100" y="82" text-anchor="middle" class="card-body" fill="#16a34a">订单仍 Completed</text>
+  </g>
+
+  <!-- saga chain arrows -->
+  <path d="M260,485 L293,485" stroke="#fed7aa" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M260,485 L293,485" class="flow" stroke="#ea580c" stroke-width="2.5" fill="none" marker-end="url(#arrowOrange)" stroke-linecap="round"/>
+  <path d="M495,485 L528,485" stroke="#fed7aa" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M495,485 L528,485" class="flow" stroke="#ea580c" stroke-width="2.5" fill="none" marker-end="url(#arrowOrange)" stroke-linecap="round"/>
+  <path d="M730,485 L763,485" stroke="#fed7aa" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M730,485 L763,485" class="flow" stroke="#ea580c" stroke-width="2.5" fill="none" marker-end="url(#arrowOrange)" stroke-linecap="round"/>
+
+  <!-- Compensation activities -->
+  <g transform="translate(360,556)">
+    <rect width="190" height="42" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <text x="95" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">↺ RestoreInventory</text>
+    <text x="95" y="35" text-anchor="middle" font-size="11" fill="#991b1b">加回库存</text>
+  </g>
+  <g transform="translate(595,556)">
+    <rect width="190" height="42" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <text x="95" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">↺ RefundPayment</text>
+    <text x="95" y="35" text-anchor="middle" font-size="11" fill="#991b1b">退款（负数记录）</text>
+  </g>
+  <!-- compensation trigger arrows from UpdateInventory -->
+  <path d="M630,528 L455,554" stroke="#fecaca" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M630,528 L455,554" class="flow-slow" stroke="#dc2626" stroke-width="2.5" fill="none" marker-end="url(#arrowRed)" stroke-linecap="round"/>
+  <path d="M630,528 L690,554" stroke="#fecaca" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M630,528 L690,554" class="flow-slow" stroke="#dc2626" stroke-width="2.5" fill="none" marker-end="url(#arrowRed)" stroke-linecap="round"/>
+
+  <!-- Row C: backing services -->
+  <text x="40" y="640" class="band-label">内存服务（单例 · 工作流经接口、/test 端点经具体类型，共享同一实例）</text>
+  <g transform="translate(60,652)">
+    <rect width="340" height="130" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+    <rect width="340" height="32" rx="12" fill="url(#blueGradient)"/>
+    <rect y="20" width="340" height="12" fill="url(#blueGradient)"/>
+    <text x="170" y="22" text-anchor="middle" class="card-title">InMemoryInventoryService</text>
+    <text x="14" y="52" class="card-body">implements IInventoryService</text>
+    <text x="14" y="70" class="card-body">• HasStockAsync / ReserveStockAsync</text>
+    <text x="14" y="88" class="card-body">• RestoreStockAsync（补偿用）</text>
+    <text x="14" y="106" class="card-body">• CallHistory · ShouldFailUpdate</text>
+    <text x="14" y="124" class="card-body" fill="#2563eb">pro-plan=10 · pro-basic=5</text>
+  </g>
+  <g transform="translate(430,652)">
+    <rect width="340" height="130" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+    <rect width="340" height="32" rx="12" fill="url(#blueGradient)"/>
+    <rect y="20" width="340" height="12" fill="url(#blueGradient)"/>
+    <text x="170" y="22" text-anchor="middle" class="card-title">PaymentService</text>
+    <text x="14" y="52" class="card-body">implements IPaymentService</text>
+    <text x="14" y="70" class="card-body">• ProcessPaymentAsync</text>
+    <text x="14" y="88" class="card-body">• RefundAsync（补偿用）</text>
+    <text x="14" y="106" class="card-body">• PaymentHistory · ShouldFailPayment</text>
+    <text x="14" y="124" class="card-body" fill="#2563eb">• PaymentDelaySeconds</text>
+  </g>
+  <g transform="translate(800,652)">
+    <rect width="340" height="130" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+    <rect width="340" height="32" rx="12" fill="url(#blueGradient)"/>
+    <rect y="20" width="340" height="12" fill="url(#blueGradient)"/>
+    <text x="170" y="22" text-anchor="middle" class="card-title">NotificationService</text>
+    <text x="14" y="52" class="card-body">implements INotificationService</text>
+    <text x="14" y="70" class="card-body">• SendOrderConfirmationAsync</text>
+    <text x="14" y="88" class="card-body">（无补偿方法 — 通知失败非致命）</text>
+    <text x="14" y="106" class="card-body">• NotificationHistory</text>
+    <text x="14" y="124" class="card-body" fill="#2563eb">• ShouldFailNotification / DelayMs</text>
+  </g>
+
+  <!-- Dapr control plane band (outside Aspire) -->
+  <text x="40" y="844" class="band-label" fill="#16a34a">Dapr 控制平面（dapr init 生成，独立于 Aspire 编排）</text>
+  <g transform="translate(60,856)">
+    <rect width="200" height="64" rx="10" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+    <rect width="200" height="28" rx="10" fill="url(#greenGradient)"/>
+    <rect y="16" width="200" height="12" fill="url(#greenGradient)"/>
+    <text x="100" y="19" text-anchor="middle" class="card-title" font-size="13">dapr_placement</text>
+    <text x="100" y="48" text-anchor="middle" class="card-body">actor 分布/放置</text>
+  </g>
+  <g transform="translate(290,856)">
+    <rect width="200" height="64" rx="10" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+    <rect width="200" height="28" rx="10" fill="url(#greenGradient)"/>
+    <rect y="16" width="200" height="12" fill="url(#greenGradient)"/>
+    <text x="100" y="19" text-anchor="middle" class="card-title" font-size="13">dapr_scheduler</text>
+    <text x="100" y="48" text-anchor="middle" class="card-body">:6060 · reminder</text>
+  </g>
+  <g transform="translate(520,856)">
+    <rect width="200" height="64" rx="10" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+    <rect width="200" height="28" rx="10" fill="url(#greenGradient)"/>
+    <rect y="16" width="200" height="12" fill="url(#greenGradient)"/>
+    <text x="100" y="19" text-anchor="middle" class="card-title" font-size="13">dapr_zipkin</text>
+    <text x="100" y="48" text-anchor="middle" class="card-body">:9411 · 分布式追踪</text>
+  </g>
+  <g transform="translate(750,856)">
+    <rect width="200" height="64" rx="10" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+    <rect width="200" height="28" rx="10" fill="url(#greenGradient)"/>
+    <rect y="16" width="200" height="12" fill="url(#greenGradient)"/>
+    <text x="100" y="19" text-anchor="middle" class="card-title" font-size="13">dapr_redis</text>
+    <text x="100" y="48" text-anchor="middle" class="card-body">:6379 · dapr 默认（非本工程）</text>
+  </g>
+  <!-- sidecar -> placement link -->
+  <path d="M870,328 C870,720 160,720 160,852" stroke="#bbf7d0" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M870,328 C870,720 160,720 160,852" class="flow-slow" stroke="#16a34a" stroke-width="2.5" fill="none" marker-end="url(#arrowGreen)" stroke-linecap="round"/>
+  <text x="430" y="800" class="label" fill="#16a34a">sidecar → placement/scheduler（actor 注册、reminder）</text>
+
+  <!-- Description (bottom-left) -->
+  <g transform="translate(40,950)">
+    <rect width="720" height="150" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="14" y="24" font-size="13" font-weight="700" fill="#0f172a">数据流 / Saga 流程 (Data Flow)</text>
+    <text x="14" y="46" font-size="11.5" fill="#334155">1. 客户端 POST /orders → OrderApi 用 DaprWorkflowClient 经 gRPC 调度工作流，返回 202。</text>
+    <text x="14" y="64" font-size="11.5" fill="#334155">2. Sidecar 顺序执行 4 个 Activity（每步都是持久化检查点），通过 HTTP 回调 OrderApi 内的 Activity。</text>
+    <text x="14" y="82" font-size="11.5" fill="#334155">3. Activity 调用内存服务（单例）；工作流状态/actor 状态写入 Valkey(:16379)。</text>
+    <text x="14" y="100" font-size="11.5" fill="#334155">4. UpdateInventory 失败时触发补偿：RestoreInventory（加回库存）+ RefundPayment（退款）。</text>
+    <text x="14" y="118" font-size="11.5" fill="#334155">5. GET /orders/{id} 轮询 runtimeStatus 与输出；Diagrid 仪表盘读取同一存储可视化执行历史。</text>
+    <text x="14" y="138" font-size="11" fill="#64748b">/test/* 端点可注入支付/库存/通知失败与延迟，便于演练补偿路径。</text>
+  </g>
+
+  <!-- Legend (bottom-right) -->
+  <g transform="translate(790,950)">
+    <rect width="670" height="150" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="14" y="24" font-size="13" font-weight="700" fill="#0f172a">图例 (Legend)</text>
+    <rect x="14" y="36" width="18" height="14" rx="3" fill="url(#skyGradient)"/><text x="40" y="48" font-size="11.5" fill="#334155">客户端</text>
+    <rect x="120" y="36" width="18" height="14" rx="3" fill="url(#purpleGradient)"/><text x="146" y="48" font-size="11.5" fill="#334155">API / 接口</text>
+    <rect x="250" y="36" width="18" height="14" rx="3" fill="url(#orangeGradient)"/><text x="276" y="48" font-size="11.5" fill="#334155">Sidecar / 处理流程</text>
+    <rect x="430" y="36" width="18" height="14" rx="3" fill="url(#blueGradient)"/><text x="456" y="48" font-size="11.5" fill="#334155">存储 / 服务</text>
+    <rect x="14" y="58" width="18" height="14" rx="3" fill="url(#tealGradient)"/><text x="40" y="70" font-size="11.5" fill="#334155">前端 / 仪表盘</text>
+    <rect x="160" y="58" width="18" height="14" rx="3" fill="url(#greenGradient)"/><text x="186" y="70" font-size="11.5" fill="#334155">Dapr 控制平面</text>
+    <rect x="330" y="58" width="18" height="14" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-dasharray="4 3"/><text x="356" y="70" font-size="11.5" fill="#334155">补偿 Activity</text>
+
+    <line x1="14" y1="92" x2="50" y2="92" stroke="#7c3aed" stroke-width="3" stroke-dasharray="8 4"/><text x="58" y="96" font-size="11.5" fill="#334155">实线流动 = 正向调用</text>
+    <line x1="240" y1="92" x2="276" y2="92" stroke="#dc2626" stroke-width="3" stroke-dasharray="8 4"/><text x="284" y="96" font-size="11.5" fill="#334155">红色流动 = 补偿调用</text>
+    <rect x="14" y="108" width="40" height="16" rx="4" fill="none" stroke="#94a3b8" stroke-dasharray="6 4"/><text x="62" y="120" font-size="11.5" fill="#334155">虚线框 = 编排/分组边界（Aspire AppHost、Saga 区）</text>
+    <text x="14" y="140" font-size="11" fill="#64748b">技术栈：.NET 10 · ASP.NET Core · Dapr.Workflow 1.18.1 · Aspire 13.4.3 · Valkey 9.1 · xUnit</text>
+  </g>
+</svg>
