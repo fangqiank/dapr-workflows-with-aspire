@@ -39,6 +39,12 @@ app.MapPost("/orders", async (
     OrderPayload order,
     DaprWorkflowClient workflowClient) =>
 {
+    var validationErrors = ValidateOrder(order);
+    if (validationErrors.Count > 0)
+    {
+        return Results.ValidationProblem(validationErrors);
+    }
+
     string instanceId = await workflowClient.ScheduleNewWorkflowAsync(
         name: nameof(OrderProcessingWorkflowWithCompensation),
         instanceId: order.OrderId,
@@ -126,8 +132,10 @@ app.MapPost("/test/inventory/fail", (bool shouldFail, InMemoryInventoryService i
 // 查看当前库存
 app.MapGet("/test/inventory", (InMemoryInventoryService inventoryService) =>
 {
-    // 获取当前库存快照（需要通过反射或添加公共方法）
-    return Results.Ok(new { message = "查看日志中的库存信息" });
+    return Results.Ok(new
+    {
+        stock = inventoryService.GetStockSnapshot()
+    });
 });
 
 // 重置所有状态
@@ -144,8 +152,7 @@ app.MapPost("/test/reset", (
     notificationService.NotificationHistory.Clear();
     notificationService.NotificationDelayMs = 0;
 
-    inventoryService.ShouldFailUpdate = false;
-    inventoryService.CallHistory.Clear();
+    inventoryService.Reset();
 
     return Results.Ok(new { message = "所有状态已重置" });
 });
@@ -154,3 +161,35 @@ app.MapPost("/test/reset", (
 app.MapDefaultEndpoints();
 
 app.Run();
+
+static Dictionary<string, string[]> ValidateOrder(OrderPayload order)
+{
+    var errors = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
+
+    if (string.IsNullOrWhiteSpace(order.OrderId))
+    {
+        errors[nameof(order.OrderId)] = ["OrderId is required."];
+    }
+
+    if (string.IsNullOrWhiteSpace(order.CustomerId))
+    {
+        errors[nameof(order.CustomerId)] = ["CustomerId is required."];
+    }
+
+    if (string.IsNullOrWhiteSpace(order.ProductId))
+    {
+        errors[nameof(order.ProductId)] = ["ProductId is required."];
+    }
+
+    if (order.Quantity <= 0)
+    {
+        errors[nameof(order.Quantity)] = ["Quantity must be greater than zero."];
+    }
+
+    if (order.TotalAmount < 0)
+    {
+        errors[nameof(order.TotalAmount)] = ["TotalAmount must be greater than or equal to zero."];
+    }
+
+    return errors;
+}

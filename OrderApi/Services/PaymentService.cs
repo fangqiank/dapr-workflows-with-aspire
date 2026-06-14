@@ -22,8 +22,6 @@ namespace OrderApi.Services
         {
             logger.LogInformation("Processing payment for order {OrderId}, amount {Amount}", orderId, amount);
 
-            PaymentHistory.Add(new PaymentRecord(orderId, amount, DateTime.UtcNow));
-
             if (PaymentDelaySeconds > 0)
             {
                 logger.LogInformation("模拟支付延迟 {Seconds}秒", PaymentDelaySeconds);
@@ -36,6 +34,8 @@ namespace OrderApi.Services
                 logger.LogError("支付失败: 订单号={OrderId}", orderId);
                 throw new InvalidOperationException($"支付处理失败: {orderId}");
             }
+
+            PaymentHistory.Add(new PaymentRecord(orderId, amount, DateTime.UtcNow));
 
             logger.LogInformation("Payment processed successfully for order {OrderId}", orderId);
 

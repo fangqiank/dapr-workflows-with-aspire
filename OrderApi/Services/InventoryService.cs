@@ -13,6 +13,12 @@ public interface IInventoryService
 
 internal sealed class InMemoryInventoryService(ILogger<InMemoryInventoryService> logger) : IInventoryService
 {
+    private static readonly IReadOnlyDictionary<string, int> InitialStock = new Dictionary<string, int>
+    {
+        ["pro-plan"] = 10,
+        ["pro-basic"] = 5
+    };
+
     private readonly ConcurrentDictionary<string, int> _stock = new()
     {
         ["pro-plan"] = 10,
@@ -20,7 +26,7 @@ internal sealed class InMemoryInventoryService(ILogger<InMemoryInventoryService>
     };
 
     // 记录所有调用
-    public List<InventoryCall> CallHistory { get; } = new();
+    public ConcurrentQueue<InventoryCall> CallHistory { get; } = new();
 
     // 控制模拟失败
     public bool ShouldFailUpdate { get; set; } = false;
@@ -30,7 +36,7 @@ internal sealed class InMemoryInventoryService(ILogger<InMemoryInventoryService>
     {
         logger.LogInformation("Checking stock for {ProductId}, requested {Quantity}", productId, quantity);
 
-        CallHistory.Add(new InventoryCall("HasStock", productId, quantity, DateTime.UtcNow));
+        CallHistory.Enqueue(new InventoryCall("HasStock", productId, quantity, DateTime.UtcNow));
 
         if (_stock.TryGetValue(productId, out var available))
         {
@@ -44,12 +50,20 @@ internal sealed class InMemoryInventoryService(ILogger<InMemoryInventoryService>
     {
         logger.LogInformation("Updating stock for {ProductId}, decrementing by {Quantity}", productId, quantity);
 
-        CallHistory.Add(new InventoryCall("UpdateStock", productId, quantity, DateTime.UtcNow));
+        CallHistory.Enqueue(new InventoryCall("UpdateStock", productId, quantity, DateTime.UtcNow));
 
-        _stock.AddOrUpdate(
-            productId,
-            0,
-            (_, available) => available - quantity);
+        while (true)
+        {
+            if (!_stock.TryGetValue(productId, out var available) || available < quantity)
+            {
+                throw new InvalidOperationException($"Insufficient stock: {productId}");
+            }
+
+            if (_stock.TryUpdate(productId, available - quantity, available))
+            {
+                break;
+            }
+        }
 
         // 模拟库存更新失败：库存已扣减后抛异常，补偿活动 RestoreInventoryActivity
         // 随后把库存加回去正好抵消，演示正确的补偿语义。
@@ -66,7 +80,7 @@ internal sealed class InMemoryInventoryService(ILogger<InMemoryInventoryService>
     {
         logger.LogInformation("Restoring stock for {ProductId}, incrementing by {Quantity}", productId, quantity);
 
-        CallHistory.Add(new InventoryCall("RestoreStock", productId, quantity, DateTime.UtcNow));
+        CallHistory.Enqueue(new InventoryCall("RestoreStock", productId, quantity, DateTime.UtcNow));
 
         _stock.AddOrUpdate(
             productId,
@@ -74,6 +88,23 @@ internal sealed class InMemoryInventoryService(ILogger<InMemoryInventoryService>
             (_, available) => available + quantity);
 
         return Task.CompletedTask;
+    }
+
+    public IReadOnlyDictionary<string, int> GetStockSnapshot() =>
+        _stock
+            .OrderBy(item => item.Key, StringComparer.Ordinal)
+            .ToDictionary(item => item.Key, item => item.Value, StringComparer.Ordinal);
+
+    public void Reset()
+    {
+        ShouldFailUpdate = false;
+        CallHistory.Clear();
+        _stock.Clear();
+
+        foreach (var (productId, quantity) in InitialStock)
+        {
+            _stock[productId] = quantity;
+        }
     }
 }
 

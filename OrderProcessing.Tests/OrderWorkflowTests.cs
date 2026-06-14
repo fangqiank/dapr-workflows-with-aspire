@@ -49,6 +49,8 @@ public class OrderWorkflowTests(AppHostFixture fixture) : IClassFixture<AppHostF
     public async Task OrderWorkflow_Completes_WhenProductIsInStock()
     {
         using var client = fixture.App.CreateHttpClient("order-api");
+        await ResetStateAsync(client);
+
         var order = new OrderRequest(
             OrderId: $"order-{Guid.NewGuid():N}",
             CustomerId: "cust-42",
@@ -68,6 +70,8 @@ public class OrderWorkflowTests(AppHostFixture fixture) : IClassFixture<AppHostF
     public async Task OrderWorkflow_RejectsOrder_WhenProductIsOutOfStock()
     {
         using var client = fixture.App.CreateHttpClient("order-api");
+        await ResetStateAsync(client);
+
         var order = new OrderRequest(
             OrderId: $"order-{Guid.NewGuid():N}",
             CustomerId: "cust-42",
@@ -79,6 +83,95 @@ public class OrderWorkflowTests(AppHostFixture fixture) : IClassFixture<AppHostF
         JsonElement result = await WaitForOutputAsync(client, instanceId);
 
         Assert.Equal("Rejected: out of stock", result.GetProperty("output").GetProperty("status").GetString());
+    }
+
+    [Fact]
+    public async Task OrdersEndpoint_ReturnsBadRequest_WhenQuantityIsInvalid()
+    {
+        using var client = fixture.App.CreateHttpClient("order-api");
+        await ResetStateAsync(client);
+
+        var order = new OrderRequest(
+            OrderId: $"order-{Guid.NewGuid():N}",
+            CustomerId: "cust-42",
+            ProductId: "pro-plan",
+            Quantity: -1,
+            TotalAmount: 49.99m);
+
+        using var response = await client.PostAsJsonAsync("/orders", order);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task OrderWorkflow_DoesNotRecordCharge_WhenPaymentFails()
+    {
+        using var client = fixture.App.CreateHttpClient("order-api");
+        await ResetStateAsync(client);
+
+        try
+        {
+            await SetPaymentFailureAsync(client, shouldFail: true);
+
+            var order = new OrderRequest(
+                OrderId: $"order-{Guid.NewGuid():N}",
+                CustomerId: "cust-42",
+                ProductId: "pro-plan",
+                Quantity: 2,
+                TotalAmount: 49.99m);
+
+            string instanceId = await StartOrderAsync(client, order);
+            JsonElement result = await WaitForOutputAsync(client, instanceId);
+            JsonElement payments = await GetJsonAsync(client, "/test/payments");
+
+            Assert.Equal("Failed: payment error", result.GetProperty("output").GetProperty("status").GetString());
+            Assert.Equal(0, payments.GetProperty("totalPayments").GetInt32());
+        }
+        finally
+        {
+            await ResetStateAsync(client);
+        }
+    }
+
+    [Fact]
+    public async Task OrderWorkflow_RefundsAndRestoresStock_WhenInventoryUpdateFails()
+    {
+        using var client = fixture.App.CreateHttpClient("order-api");
+        await ResetStateAsync(client);
+
+        try
+        {
+            await SetInventoryFailureAsync(client, shouldFail: true);
+
+            var order = new OrderRequest(
+                OrderId: $"order-{Guid.NewGuid():N}",
+                CustomerId: "cust-42",
+                ProductId: "pro-plan",
+                Quantity: 2,
+                TotalAmount: 49.99m);
+
+            string instanceId = await StartOrderAsync(client, order);
+            JsonElement result = await WaitForOutputAsync(client, instanceId);
+            JsonElement payments = await GetJsonAsync(client, "/test/payments");
+            JsonElement inventory = await GetJsonAsync(client, "/test/inventory");
+
+            Assert.Equal("Failed: inventory update error", result.GetProperty("output").GetProperty("status").GetString());
+            Assert.Equal(2, payments.GetProperty("totalPayments").GetInt32());
+            Assert.Equal(10, inventory.GetProperty("stock").GetProperty("pro-plan").GetInt32());
+
+            var amounts = payments
+                .GetProperty("payments")
+                .EnumerateArray()
+                .Select(payment => payment.GetProperty("amount").GetDecimal())
+                .ToArray();
+
+            Assert.Contains(49.99m, amounts);
+            Assert.Contains(-49.99m, amounts);
+        }
+        finally
+        {
+            await ResetStateAsync(client);
+        }
     }
 
     [Fact]
@@ -103,6 +196,32 @@ public class OrderWorkflowTests(AppHostFixture fixture) : IClassFixture<AppHostF
         using var response = await client.GetAsync("/");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    private static async Task ResetStateAsync(HttpClient client)
+    {
+        using var response = await client.PostAsync("/test/reset", content: null);
+        response.EnsureSuccessStatusCode();
+    }
+
+    private static async Task SetPaymentFailureAsync(HttpClient client, bool shouldFail)
+    {
+        using var response = await client.PostAsync($"/test/payments/fail?shouldFail={shouldFail}", content: null);
+        response.EnsureSuccessStatusCode();
+    }
+
+    private static async Task SetInventoryFailureAsync(HttpClient client, bool shouldFail)
+    {
+        using var response = await client.PostAsync($"/test/inventory/fail?shouldFail={shouldFail}", content: null);
+        response.EnsureSuccessStatusCode();
+    }
+
+    private static async Task<JsonElement> GetJsonAsync(HttpClient client, string requestUri)
+    {
+        using var response = await client.GetAsync(requestUri);
+        response.EnsureSuccessStatusCode();
+
+        return await response.Content.ReadFromJsonAsync<JsonElement>();
     }
 
     // The sidecar's workflow engine needs a few seconds after the API reports
